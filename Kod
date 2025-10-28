@@ -1,0 +1,149 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include <string.h>
+#include <pthread.h>
+#include <math.h>
+
+// Constants for sensor types
+#define RADAR 0
+#define THERMAL 1
+#define OPTICAL 2
+#define ACOUSTIC 3
+#define ELECTROMAGNETIC 4
+
+// Structure for Sensor Data
+typedef struct {
+    int type;
+    double value;
+    double timeStamp;
+} SensorData;
+
+// Structure for Target Data
+typedef struct {
+    double position[3];
+    double velocity[3];
+    bool isReal;
+} TargetData;
+
+// Function Prototypes
+TargetData fuseSensorData(SensorData sensorData[], int dataSize);
+bool processSignal(SensorData sensorData);
+void adjustGuidance(TargetData *targetData);
+void safetyProtocol(TargetData targetData);
+void electronicCountermeasures(SensorData sensorData[], int dataSize);
+void *realTimeComputation(void *targetData);
+bool isFriendlyInVicinity(TargetData targetData);
+
+// Mutex for thread synchronization
+pthread_mutex_t computationMutex;
+
+// 1. Multi-Layer Sensor Fusion Logic
+TargetData fuseSensorData(SensorData sensorData[], int dataSize) {
+    TargetData targetData = {{0, 0, 0}, {0, 0, 0}, false};
+    int sensorCount[5] = {0};
+    
+    for (int i = 0; i < dataSize; i++) {
+        switch (sensorData[i].type) {
+            case RADAR:
+            case THERMAL:
+            case OPTICAL:
+            case ACOUSTIC:
+            case ELECTROMAGNETIC:
+                targetData.position[0] += sensorData[i].value; // Placeholder value aggregation
+                targetData.velocity[0] += sensorData[i].value; // Placeholder value aggregation
+                sensorCount[sensorData[i].type]++;
+                break;
+            default:
+                break;
+        }
+    }
+    for (int i = 0; i < 3; i++) {
+        targetData.position[i] /= dataSize;
+    }
+    targetData.isReal = processSignal(sensorData[0]);
+    return targetData;
+}
+
+// 2. Real-Time Guidance & Recalculation
+void adjustGuidance(TargetData *targetData) {
+    pthread_mutex_lock(&computationMutex);
+    // Simulate recalculation based on real-time changes
+    targetData->velocity[0] += 1.0; // Placeholder adjustment
+    pthread_mutex_unlock(&computationMutex);
+}
+
+// 3. Decision Protocols and Security Layers
+void safetyProtocol(TargetData targetData) {
+    if (isFriendlyInVicinity(targetData)) {
+        printf("Friendly forces are nearby. Proceed with caution!\n");
+    }
+    // Other decision-making and safety checks...
+}
+
+// 4. Electronic Countermeasures (ECM)
+void electronicCountermeasures(SensorData sensorData[], int dataSize) {
+    for (int i = 0; i < dataSize; i++) {
+        // Simplified signal analysis
+        if (sensorData[i].value < 0) {
+            printf("Detected potential decoy at time %f\n", sensorData[i].timeStamp);
+        }
+    }
+}
+
+// Background thread for real-time computation
+void *realTimeComputation(void *targetData) {
+    TargetData *data = (TargetData *)targetData;
+    while (1) {
+        adjustGuidance(data);
+        // Simulate real-time recalculations in a loop
+    }
+    return NULL;
+}
+
+// Signal processing stub
+bool processSignal(SensorData sensorData) {
+    // Placeholder signal processing
+    return sensorData.value > 0;
+}
+
+// Friendly unit check stub
+bool isFriendlyInVicinity(TargetData targetData) {
+    // Placeholder logic for friendly unit check
+    return false;
+}
+
+// Main simulation function
+int main() {
+    // Initialize mutex
+    pthread_mutex_init(&computationMutex, NULL);
+
+    // Sample sensor data
+    SensorData sensorData[5] = {
+        {RADAR, 100.0, 1.0}, {THERMAL, 200.0, 1.5}, {OPTICAL, 300.0, 2.0},
+        {ACOUSTIC, 400.0, 2.5}, {ELECTROMAGNETIC, 500.0, 3.0}
+    };
+
+    // Fuse sensor data to get target
+    TargetData targetData = fuseSensorData(sensorData, 5);
+
+    // Start real-time thread for guidance recalculations
+    pthread_t thread_id;
+    pthread_create(&thread_id, NULL, realTimeComputation, (void *)&targetData);
+
+    // Perform safety checks
+    safetyProtocol(targetData);
+
+    // Apply electronic countermeasures
+    electronicCountermeasures(sensorData, 5);
+
+    // Wait for computation thread to terminate (for cleanup purposes)
+    pthread_join(thread_id, NULL);
+
+    // Destroy mutex
+    pthread_mutex_destroy(&computationMutex);
+
+    return 0;
+}
+```
